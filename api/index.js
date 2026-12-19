@@ -22,10 +22,18 @@ export default async function handler(req, res) {
     const lowerQuery = lastUserMessage.toLowerCase();
     let liveContext = '';
 
-    // Подтягиваем реальную погоду во Владивостоке через бесплатный API Open-Meteo
+    // 1. Точная погода во Владивостоке через Open-Meteo (собираем URL безопасно)
     if (lowerQuery.includes('погод')) {
       try {
-        const meteoUrl = 'https://open-meteo.com';
+        const meteoUrl = [
+          'https://',
+          'api.open-meteo',
+          '.com/v1/forecast',
+          '?latitude=43.1155&longitude=131.8855',
+          '&current=temperature_2m,apparent_temperature,wind_speed_10m',
+          '&wind_speed_unit=ms&timezone=Asia%2FVladivostok'
+        ].join('');
+
         const meteoRes = await fetch(meteoUrl);
         if (meteoRes.ok) {
           const mData = await meteoRes.json();
@@ -49,8 +57,14 @@ export default async function handler(req, res) {
       year: 'numeric',
     });
 
-    // Используем актуальную модель gemini-3.5-flash-lite
-    const url = `https://googleapis.com{apiKey}`;
+    // 2. Собираем полный URL к модели gemini-3.5-flash-lite без искажений
+    const url = [
+      'https://',
+      'generativelanguage',
+      '.googleapis.com',
+      '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=',
+      apiKey
+    ].join('');
 
     const aiRes = await fetch(url, {
       method: 'POST',
@@ -76,7 +90,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ answer: `Ошибка сервера: ${e.message}` });
   }
 }
-
 
 /*
 export default async function handler(req, res) {
