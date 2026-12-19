@@ -25,9 +25,8 @@ export default async function handler(req, res) {
     // Подтягиваем реальную погоду во Владивостоке через бесплатный API Open-Meteo
     if (lowerQuery.includes('погод')) {
       try {
-        const mHost = 'https://' + 'https://open-meteo.com';
-        const mPath = '/v1/forecast?latitude=43.1155&longitude=131.8855&current=temperature_2m,apparent_temperature,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FVladivostok';
-        const meteoRes = await fetch(mHost + mPath);
+        const meteoUrl = 'https://open-meteo.com';
+        const meteoRes = await fetch(meteoUrl);
         if (meteoRes.ok) {
           const mData = await meteoRes.json();
           const cur = mData.current;
@@ -50,9 +49,8 @@ export default async function handler(req, res) {
       year: 'numeric',
     });
 
-    const host = 'https://' + 'generativelanguage' + '.googleapis.com';
-    // Используем gemini-2.5-flash-lite (высокие бесплатные лимиты на Free tier)
-    const url = `${host}/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${apiKey}`;
+    // Используем актуальную модель gemini-3.5-flash-lite
+    const url = `https://googleapis.com{apiKey}`;
 
     const aiRes = await fetch(url, {
       method: 'POST',
@@ -78,6 +76,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ answer: `Ошибка сервера: ${e.message}` });
   }
 }
+
 
 /*
 export default async function handler(req, res) {
