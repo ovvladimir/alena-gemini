@@ -23,6 +23,7 @@ export default async function handler(req, res) {
     let liveContext = '';
 
     // 1. Точная погода во Владивостоке через Open-Meteo (собираем URL безопасно)
+    // 1. Точная текущая погода и прогноз на 3 дня во Владивостоке через Open-Meteo
     if (lowerQuery.includes('погод')) {
       try {
         const meteoUrl = [
@@ -31,15 +32,33 @@ export default async function handler(req, res) {
           '.com/v1/forecast',
           '?latitude=43.1155&longitude=131.8855',
           '&current=temperature_2m,apparent_temperature,wind_speed_10m',
-          '&wind_speed_unit=ms&timezone=Asia%2FVladivostok'
+          '&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max',
+          '&wind_speed_unit=ms&timezone=Asia%2FVladivostok&forecast_days=3'
         ].join('');
 
         const meteoRes = await fetch(meteoUrl);
         if (meteoRes.ok) {
           const mData = await meteoRes.json();
           const cur = mData.current;
+          const daily = mData.daily;
+
+          let weatherParts = [];
           if (cur) {
-            liveContext = `\nТочная метеосводка во Владивостоке прямо сейчас: температура воздуха ${cur.temperature_2m}°C, ощущается как ${cur.apparent_temperature}°C, ветер ${cur.wind_speed_10m} м/с.`;
+            weatherParts.push(
+              `Сейчас во Владивостоке: температура ${cur.temperature_2m}°C, ощущается как ${cur.apparent_temperature}°C, ветер ${cur.wind_speed_10m} м/с.`
+            );
+          }
+          if (daily && daily.time && daily.time.length >= 3) {
+            weatherParts.push(
+              `Прогноз на завтра (${daily.time[1]}): днём до ${daily.temperature_2m_max[1]}°C, ночью до ${daily.temperature_2m_min[1]}°C, максимальный ветер ${daily.wind_speed_10m_max[1]} м/с.`
+            );
+            weatherParts.push(
+              `Прогноз на послезавтра (${daily.time[2]}): днём до ${daily.temperature_2m_max[2]}°C, ночью до ${daily.temperature_2m_min[2]}°C, ветер до ${daily.wind_speed_10m_max[2]} м/с.`
+            );
+          }
+
+          if (weatherParts.length > 0) {
+            liveContext = '\nТочные данные метеостанции:\n' + weatherParts.join('\n');
           }
         }
       } catch (e) {}
