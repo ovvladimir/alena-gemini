@@ -1,3 +1,7 @@
+/*
+Перед публикацией на vercel в переменные вписать:
+GEMINI_API_KEY и AIzaSyAAUGVH_... (Gemini API Key Google AI Studio)
+*/
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(200).send('OK');
